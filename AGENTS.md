@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Colors, gradients and shadows come from tokens in src/styles.css (brand, gold, primary); no hard-coded color classes. Why: one palette to restyle.
+- The admin organization code is validated only in server code, read from a secret; client schemas only require the field. Why: anything in the browser bundle is public.
+- Form schemas live in src/lib/*.ts (zod) and are shared by client and server. Why: one source of validation rules.
