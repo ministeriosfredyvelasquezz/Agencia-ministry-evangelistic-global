@@ -15,7 +15,7 @@ import { PCI_CATEGORIAS } from "@/lib/pci";
 const DESCRIPTION =
   "Programas de Crecimiento Integral: ECE, Cursos, ITEM, Seminarios, Bachillerato y Técnicas.";
 
-export const Route = createFileRoute("/pci")({
+export const Route = createFileRoute("/_authenticated/pci")({
   head: () => ({
     meta: [
       { title: "PCI — Programas de Crecimiento Integral" },

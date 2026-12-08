@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 const DESCRIPTION =
   "Tu panel en Ministry Evangelistic Global: eventos, PCI, consejería, peticiones, donaciones y más.";
 
-export const Route = createFileRoute("/panel")({
+export const Route = createFileRoute("/_authenticated/panel")({
   head: () => ({
     meta: [
       { title: "Mi panel — Ministry Evangelistic Global" },

@@ -10,53 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as PanelRouteImport } from './routes/panel'
-import { Route as PciRouteImport } from './routes/pci'
+import { Route as AuthenticatedPanelRouteImport } from './routes/_authenticated/panel'
+import { Route as AuthenticatedPciRouteImport } from './routes/_authenticated/pci'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PanelRoute = PanelRouteImport.update({
-  id: '/panel',
+const AuthenticatedPanelRoute = AuthenticatedPanelRouteImport.update({
+  id: '/_authenticated/panel',
   path: '/panel',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PciRoute = PciRouteImport.update({
-  id: '/pci',
+const AuthenticatedPciRoute = AuthenticatedPciRouteImport.update({
+  id: '/_authenticated/pci',
   path: '/pci',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/panel': typeof PanelRoute
-  '/pci': typeof PciRoute
+  '/panel': typeof AuthenticatedPanelRoute
+  '/pci': typeof AuthenticatedPciRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/panel': typeof PanelRoute
-  '/pci': typeof PciRoute
+  '/panel': typeof AuthenticatedPanelRoute
+  '/pci': typeof AuthenticatedPciRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/panel': typeof PanelRoute
-  '/pci': typeof PciRoute
+  '/_authenticated/panel': typeof AuthenticatedPanelRoute
+  '/_authenticated/pci': typeof AuthenticatedPciRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths: '/' | '/panel' | '/pci'
   fileRoutesByTo: FileRoutesByTo
   to: '/' | '/panel' | '/pci'
-  id: '__root__' | '/' | '/panel' | '/pci'
+  id: '__root__' | '/' | '/_authenticated/panel' | '/_authenticated/pci'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  PanelRoute: typeof PanelRoute
-  PciRoute: typeof PciRoute
+  AuthenticatedPanelRoute: typeof AuthenticatedPanelRoute
+  AuthenticatedPciRoute: typeof AuthenticatedPciRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -68,18 +68,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/panel': {
-      id: '/panel'
+    '/_authenticated/panel': {
+      id: '/_authenticated/panel'
       path: '/panel'
       fullPath: '/panel'
-      preLoaderRoute: typeof PanelRouteImport
+      preLoaderRoute: typeof AuthenticatedPanelRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/pci': {
-      id: '/pci'
+    '/_authenticated/pci': {
+      id: '/_authenticated/pci'
       path: '/pci'
       fullPath: '/pci'
-      preLoaderRoute: typeof PciRouteImport
+      preLoaderRoute: typeof AuthenticatedPciRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -87,8 +87,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  PanelRoute: PanelRoute,
-  PciRoute: PciRoute,
+  AuthenticatedPanelRoute: AuthenticatedPanelRoute,
+  AuthenticatedPciRoute: AuthenticatedPciRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
