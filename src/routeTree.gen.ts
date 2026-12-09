@@ -10,12 +10,36 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminGestionRouteImport } from './routes/admin-gestion'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as PanelMiembroRouteImport } from './routes/panel-miembro'
+import { Route as ReportesConsejeroRouteImport } from './routes/reportes-consejero'
 import { Route as AuthenticatedPanelRouteImport } from './routes/_authenticated/panel'
 import { Route as AuthenticatedPciRouteImport } from './routes/_authenticated/pci'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminGestionRoute = AdminGestionRouteImport.update({
+  id: '/admin-gestion',
+  path: '/admin-gestion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PanelMiembroRoute = PanelMiembroRouteImport.update({
+  id: '/panel-miembro',
+  path: '/panel-miembro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportesConsejeroRoute = ReportesConsejeroRouteImport.update({
+  id: '/reportes-consejero',
+  path: '/reportes-consejero',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedPanelRoute = AuthenticatedPanelRouteImport.update({
@@ -31,30 +55,68 @@ const AuthenticatedPciRoute = AuthenticatedPciRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin-gestion': typeof AdminGestionRoute
+  '/login': typeof LoginRoute
+  '/panel-miembro': typeof PanelMiembroRoute
+  '/reportes-consejero': typeof ReportesConsejeroRoute
   '/panel': typeof AuthenticatedPanelRoute
   '/pci': typeof AuthenticatedPciRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin-gestion': typeof AdminGestionRoute
+  '/login': typeof LoginRoute
+  '/panel-miembro': typeof PanelMiembroRoute
+  '/reportes-consejero': typeof ReportesConsejeroRoute
   '/panel': typeof AuthenticatedPanelRoute
   '/pci': typeof AuthenticatedPciRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin-gestion': typeof AdminGestionRoute
+  '/login': typeof LoginRoute
+  '/panel-miembro': typeof PanelMiembroRoute
+  '/reportes-consejero': typeof ReportesConsejeroRoute
   '/_authenticated/panel': typeof AuthenticatedPanelRoute
   '/_authenticated/pci': typeof AuthenticatedPciRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/panel' | '/pci'
+  fullPaths:
+    | '/'
+    | '/admin-gestion'
+    | '/login'
+    | '/panel-miembro'
+    | '/reportes-consejero'
+    | '/panel'
+    | '/pci'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/panel' | '/pci'
-  id: '__root__' | '/' | '/_authenticated/panel' | '/_authenticated/pci'
+  to:
+    | '/'
+    | '/admin-gestion'
+    | '/login'
+    | '/panel-miembro'
+    | '/reportes-consejero'
+    | '/panel'
+    | '/pci'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin-gestion'
+    | '/login'
+    | '/panel-miembro'
+    | '/reportes-consejero'
+    | '/_authenticated/panel'
+    | '/_authenticated/pci'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminGestionRoute: typeof AdminGestionRoute
+  LoginRoute: typeof LoginRoute
+  PanelMiembroRoute: typeof PanelMiembroRoute
+  ReportesConsejeroRoute: typeof ReportesConsejeroRoute
   AuthenticatedPanelRoute: typeof AuthenticatedPanelRoute
   AuthenticatedPciRoute: typeof AuthenticatedPciRoute
 }
@@ -66,6 +128,34 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-gestion': {
+      id: '/admin-gestion'
+      path: '/admin-gestion'
+      fullPath: '/admin-gestion'
+      preLoaderRoute: typeof AdminGestionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/panel-miembro': {
+      id: '/panel-miembro'
+      path: '/panel-miembro'
+      fullPath: '/panel-miembro'
+      preLoaderRoute: typeof PanelMiembroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reportes-consejero': {
+      id: '/reportes-consejero'
+      path: '/reportes-consejero'
+      fullPath: '/reportes-consejero'
+      preLoaderRoute: typeof ReportesConsejeroRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/panel': {
@@ -87,6 +177,10 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminGestionRoute: AdminGestionRoute,
+  LoginRoute: LoginRoute,
+  PanelMiembroRoute: PanelMiembroRoute,
+  ReportesConsejeroRoute: ReportesConsejeroRoute,
   AuthenticatedPanelRoute: AuthenticatedPanelRoute,
   AuthenticatedPciRoute: AuthenticatedPciRoute,
 }

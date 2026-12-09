@@ -1,245 +1,542 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
-
+import {
+  Calendar,
+  MapPin,
+  HeartHandshake,
+  MessageSquareWarning,
+  BookOpen,
+  GraduationCap,
+  Award,
+  Sparkles,
+  PlayCircle,
+  ImagePlus,
+  Clock,
+  CheckCircle2,
+  Users,
+  HandCoins,
+} from "lucide-react";
 import { BrandMark } from "@/components/meg/BrandMark";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { loginSchema, registroSchema, ROLES, type Rol } from "@/lib/registro";
-
-const DESCRIPTION =
-  "Ingresa o crea tu cuenta en Ministry Evangelistic Global: eventos, programas de crecimiento, consejería y comunidad.";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Ministry Evangelistic Global — Ingreso" },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: "Ministry Evangelistic Global" },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: Index,
+  component: HomePage,
 });
 
-const PENDIENTE = "Las cuentas se activarán cuando conectemos la base de datos.";
+const ESCUELAS_ECE = [
+  {
+    nombre: "1. Escuela de Vida Cristiana",
+    precio: "$50.000 COP",
+    duracion: "3 meses",
+    detalle: "Fundamentos de la fe, identidad en Cristo y hábitos espirituales.",
+  },
+  {
+    nombre: "2. Escuela de Servicio Cristiano",
+    precio: "$50.000 COP",
+    duracion: "3 meses",
+    detalle: "Dones espirituales, trabajo en equipo y servicio en la iglesia.",
+  },
+  {
+    nombre: "3. Escuela de Liderazgo Cristiano",
+    precio: "$50.000 COP",
+    duracion: "3 meses",
+    detalle: "Formación de líderes, discipulado y multiplicación.",
+  },
+];
 
-type Errores = Record<string, string>;
+const NIVELES_ITEM = [
+  {
+    nivel: "1. Teología Básica",
+    requisito: "Sin requisito previo",
+    formato: "12 asignaturas · 4 videos por asignatura",
+    asignaturas: [
+      "01. Introducción a la Teología",
+      "02. Teología Propia",
+      "03. Cristología",
+      "04. Neumatología",
+      "05. Angelología",
+      "06. Satanología",
+      "07. Antropología",
+      "08. Geografía Bíblica",
+      "09. Bibliología",
+      "10. Eclesiología",
+      "11. Soteriología",
+      "12. Hamartiología",
+    ],
+  },
+  {
+    nivel: "2. Teología Práctica",
+    requisito: "Teología Básica",
+    formato: "11 asignaturas · 4 videos por asignatura",
+    asignaturas: [
+      "01. Psicología Pastoral",
+      "02. Escatología",
+      "03. Religiología",
+      "04. Ministerio Juvenil",
+      "05. Historia de la Iglesia",
+      "06. Evangelismo",
+      "07. Pedagogía",
+      "08. Misionología",
+      "09. Homilética",
+      "10. Hermenéutica",
+      "11. Griego",
+    ],
+  },
+  {
+    nivel: "3. Teología Ministerial",
+    requisito: "Teología Práctica",
+    formato: "12 asignaturas · 4 videos por asignatura",
+    asignaturas: [
+      "01. Teología Pastoral",
+      "02. Filosofía y Lógica",
+      "03. Hebreo",
+      "04. Sociología",
+      "05. Desarrollo Familiar",
+      "06. Formación de Líderes",
+      "07. Ética Cristiana",
+      "08. Teología del Antiguo Testamento",
+      "09. Teología del Nuevo Testamento",
+      "10. Apologética",
+      "11. Gramática y Redacción",
+      "12. Teología de la Adoración",
+    ],
+  },
+  {
+    nivel: "4. Teología Máster (7mo y 8vo Semestre)",
+    requisito: "Teología Ministerial",
+    formato: "12 asignaturas · Posgrado",
+    asignaturas: [
+      "7mo Sem: 01. Teología Bibliotecaría",
+      "7mo Sem: 02. Teología Heurística",
+      "7mo Sem: 03. Teología Histórica I y II",
+      "7mo Sem: 04. Derecho Eclesiástico",
+      "7mo Sem: 05. Teología Especulativa",
+      "7mo Sem: 06. Cosmovisión",
+      "8vo Sem: 01. Métodos de Estudio Bíblico",
+      "8vo Sem: 02. Teología Sexualidad",
+      "8vo Sem: 03. Teología Pluralista",
+      "8vo Sem: 04. Teología Mentora",
+      "8vo Sem: 05. Teología Bioética",
+      "8vo Sem: 06. Ministerio Social",
+    ],
+  },
+  {
+    nivel: "5. Teología de la Divinidad (9no y 10mo Semestre)",
+    requisito: "Teología Superior / Máster",
+    formato: "12 asignaturas · Posgrado",
+    asignaturas: [
+      "9no Sem: 01. Teología Mística",
+      "9no Sem: 02. Teología Exegética I y II",
+      "9no Sem: 03. Teología Investigativa",
+      "9no Sem: 04. Teología Diacrónica",
+      "9no Sem: 05. Teologías Comparadas",
+      "9no Sem: 06. Teología Contemporánea",
+      "10mo Sem: 01. Teología Arqueológica",
+      "10mo Sem: 02. Electiva I y II",
+      "10mo Sem: 03. Teología Moral",
+      "10mo Sem: 04. Teología de la Esperanza",
+      "10mo Sem: 05. Teología Eclesial",
+      "10mo Sem: 06. Investigativa",
+    ],
+  },
+];
 
-function erroresDe(issues: readonly { path: PropertyKey[]; message: string }[]): Errores {
-  const out: Errores = {};
-  for (const i of issues) {
-    const k = String(i.path[0] ?? "");
-    if (!(k in out)) out[k] = i.message;
-  }
-  return out;
-}
+const DIPLOMADOS = [
+  { nombre: "Escuela de Evangelistas", desc: "Formar Evangelistas con capacidad de predicar y hacer eventos evangelísticos." },
+  { nombre: "Escuela Consejería Cristiana", desc: "Entrenar Consejeros Cristianos expertos para atender a personas que buscan ayuda." },
+  { nombre: "Escuela de Pedagogía Infantil", desc: "Preparar educadores cristianos para levantar un ministerio de enseñanza a los niños." },
+  { nombre: "Escuela de Oratoria (Hablar en Público)", desc: "Adiestrar en el arte de hablar bien en público y manejo de grupos." },
+  { nombre: "Escuela de Eventos Futuros", desc: "Documentar de manera detallada los acontecimientos proféticos que anuncia la Biblia." },
+  { nombre: "Escuela de Angelología", desc: "Instruir en el conocimiento de los seres angélicos y sus funciones espirituales." },
+  { nombre: "Escuela de Micro-Teología", desc: "Entrenamiento intenso en las doctrinas más fundamentales de la Teología Cristiana." },
+  { nombre: "Escuela de Liberación", desc: "Adoctrinar en el verdadero ministerio de la liberación y cómo ejercerlo bíblicamente." },
+  { nombre: "Escuela de Ministerio Familiar", desc: "Empoderar líderes en el ministerio familiar con el objetivo de robustecer sus relaciones." },
+  { nombre: "Escuela Mentor de Líderes", desc: "Establecer líderes en gestión y motivación de equipos con habilidad transformacional." },
+  { nombre: "Escuela de Religiones", desc: "Explicar las religiones del mundo y el mundo de las religiones desde la Biblia." },
+  { nombre: "Escuela de Sanidad Interior", desc: "Entrenar líderes que ayuden a las personas a sanar heridas emocionales del pasado." },
+  { nombre: "Escuela de Dones Espirituales", desc: "Aprender más acerca de las manifestaciones del Espíritu Santo en el creyente." },
+  { nombre: "Escuela Misionera", desc: "Formar personas en el campo misionero llevando el evangelio a diferentes culturas." },
+  { nombre: "Escuela de Sanidad Sexual", desc: "Entrenar líderes en el tema de la sanidad sexual y la vida íntegra." },
+];
+function HomePage() {
+  const [seccionActiva, setSeccionActiva] = useState<"ECE" | "ITEM" | "DIPLOMADOS">("ECE");
+  const [escuelaElegida, setEscuelaElegida] = useState(ESCUELAS_ECE[0]!);
+  const [nivelItemElegido, setNivelItemElegido] = useState(NIVELES_ITEM[0]!);
+  const [diplomadoElegido, setDiplomadoElegido] = useState(DIPLOMADOS[0]!);
+  const [pqrsEnviada, setPqrsEnviada] = useState(false);
 
-function Campo({
-  id,
-  label,
-  error,
-  ...props
-}: { id: string; label: string; error?: string | undefined } & React.ComponentProps<typeof Input>) {
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      <Input id={id} name={id} aria-invalid={error ? true : undefined} className="h-11" {...props} />
-      {error ? <p className="text-xs text-destructive">{error}</p> : null}
-    </div>
-  );
-}
-
-function LoginForm() {
-  const [errores, setErrores] = useState<Errores>({});
-
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const r = loginSchema.safeParse({
-      correo: String(f.get("login-correo") ?? ""),
-      contrasena: String(f.get("login-contrasena") ?? ""),
-    });
-    if (!r.success) {
-      const m = erroresDe(r.error.issues);
-      setErrores({ "login-correo": m["correo"] ?? "", "login-contrasena": m["contrasena"] ?? "" });
-      return;
-    }
-    setErrores({});
-    toast.info(PENDIENTE);
-  }
-
-  return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4">
-      <Campo
-        id="login-correo"
-        label="Correo"
-        type="email"
-        autoComplete="email"
-        placeholder="tucorreo@ejemplo.com"
-        error={errores["login-correo"] || undefined}
-      />
-      <Campo
-        id="login-contrasena"
-        label="Contraseña"
-        type="password"
-        autoComplete="current-password"
-        error={errores["login-contrasena"] || undefined}
-      />
-      <Button type="submit" size="lg" className="h-12 w-full text-base font-semibold shadow-gold">
-        Ingresar
-      </Button>
-    </form>
-  );
-}
-
-function RegistroForm() {
-  const [rol, setRol] = useState<Rol>("miembro");
-  const [errores, setErrores] = useState<Errores>({});
-
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const v = (k: string) => String(f.get(k) ?? "");
-    const r = registroSchema.safeParse({
-      nombre: v("nombre"),
-      apellido: v("apellido"),
-      correo: v("correo"),
-      telefono: v("telefono"),
-      vocacion: v("vocacion"),
-      contrasena: v("contrasena"),
-      rol,
-      codigoOrganizacion: v("codigoOrganizacion"),
-    });
-    if (!r.success) {
-      setErrores(erroresDe(r.error.issues));
-      return;
-    }
-    setErrores({});
-    toast.info(PENDIENTE);
-  }
-
-  return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Campo id="nombre" label="Nombres" autoComplete="given-name" error={errores["nombre"]} />
-        <Campo id="apellido" label="Apellidos" autoComplete="family-name" error={errores["apellido"]} />
-      </div>
-      <Campo id="correo" label="Email" type="email" autoComplete="email" error={errores["correo"]} />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Campo id="telefono" label="Celular" type="tel" autoComplete="tel" error={errores["telefono"]} />
-        <Campo id="vocacion" label="Vocación" error={errores["vocacion"]} />
-      </div>
-      <Campo
-        id="contrasena"
-        label="Contraseña"
-        type="password"
-        autoComplete="new-password"
-        error={errores["contrasena"]}
-      />
-
-      <fieldset className="space-y-1.5">
-        <legend className="text-sm font-medium">Tipo de usuario</legend>
-        <div className="grid grid-cols-3 gap-2">
-          {ROLES.map((r) => (
-            <button
-              key={r.value}
-              type="button"
-              aria-pressed={rol === r.value}
-              onClick={() => setRol(r.value)}
-              className="h-11 rounded-lg border border-input bg-background px-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-brand-foreground"
-            >
-              {r.label}
-            </button>
-          ))}
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+      <header className="sticky top-0 z-50 bg-[#0B2249] text-white shadow-md">
+        <div className="max-w-lg mx-auto px-4 h-16 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2 font-bold text-lg">
+            <BrandMark />
+          </Link>
+          <Link to="/login">
+            <Button className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold">
+              Ingresar / Registro
+            </Button>
+          </Link>
         </div>
-      </fieldset>
+      </header>
 
-      {rol === "admin" ? (
-        <div className="rounded-lg bg-accent p-3">
-          <Campo
-            id="codigoOrganizacion"
-            label="Código de Organización"
-            autoComplete="off"
-            required
-            error={errores["codigoOrganizacion"]}
-          />
-        </div>
-      ) : null}
-
-      <Button type="submit" size="lg" className="h-12 w-full text-base font-semibold shadow-gold">
-        Crear mi cuenta
-      </Button>
-    </form>
-  );
-}
-
-function Index() {
-  return (
-    <main className="min-h-screen bg-background lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <section className="bg-brand-gradient relative overflow-hidden px-6 pt-10 pb-16 text-brand-foreground lg:flex lg:flex-col lg:justify-between lg:p-14">
-        <div
-          aria-hidden="true"
-          className="absolute -top-24 -right-24 size-80 rounded-full border border-gold/30"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -right-10 -bottom-32 size-96 rounded-full border border-gold/20"
-        />
-        <div className="relative flex items-center gap-3">
-          <BrandMark className="size-11 rounded-2xl ring-1 ring-gold/40" />
-          <span className="text-sm font-semibold tracking-wide uppercase text-gold">MEG</span>
-        </div>
-        <div className="relative mt-10 max-w-md lg:mt-0">
-          <h1 className="text-4xl leading-tight font-semibold text-balance lg:text-5xl">
+      <section className="bg-[#0B2249] text-white py-8 px-4 text-center">
+        <div className="max-w-lg mx-auto space-y-2">
+          <h1 className="text-2xl sm:text-3xl font-serif font-bold">
             Ministry Evangelistic Global
           </h1>
-          <p className="mt-4 text-base text-brand-foreground/80 lg:text-lg">
-            Bienvenido a casa. Un lugar para crecer en la fe, formarte y caminar acompañado.
+          <p className="text-xs sm:text-sm text-slate-200">
+            Formación teológica, escuelas de crecimiento, eventos y acompañamiento espiritual.
           </p>
         </div>
-        <p className="relative hidden text-sm text-brand-foreground/60 lg:block">
-          Eventos · Programas de Crecimiento Integral · Consejería
-        </p>
       </section>
 
-      <section className="relative -mt-8 rounded-t-3xl bg-background px-5 pt-8 pb-12 lg:mt-0 lg:flex lg:items-center lg:justify-center lg:rounded-none lg:p-14">
-        <div className="mx-auto w-full max-w-md">
-          <Tabs defaultValue="ingreso">
-            <TabsList className="grid h-12 w-full grid-cols-2">
-              <TabsTrigger value="ingreso" className="h-10">
-                Iniciar sesión
-              </TabsTrigger>
-              <TabsTrigger value="registro" className="h-10">
-                Crea tu cuenta
-              </TabsTrigger>
-            </TabsList>
-            <TabsContent value="ingreso" className="mt-6">
-              <h2 className="text-2xl font-semibold">Qué bueno verte de nuevo</h2>
-              <p className="mt-1 mb-6 text-sm text-muted-foreground">
-                Ingresa con tu correo y contraseña.
+      <main className="flex-1 max-w-lg mx-auto w-full px-4 py-6 space-y-8">
+        <section>
+          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+            Menú Principal
+          </h2>
+          <div className="grid grid-cols-3 gap-3">
+            {[
+              { label: "Eventos", href: "#eventos", icon: Calendar },
+              { label: "Encuentros", href: "#encuentros", icon: MapPin },
+              { label: "PCI / ITEM", href: "#formacion", icon: GraduationCap },
+              { label: "Diplomados", href: "#formacion", icon: Award },
+              { label: "Conferencias", href: "#conferencias", icon: PlayCircle },
+              { label: "Donaciones", href: "#donaciones", icon: HandCoins },
+              { label: "Consejería", href: "#pqrs", icon: HeartHandshake },
+              { label: "Peticiones", href: "#pqrs", icon: Users },
+              { label: "PQRS", href: "#pqrs", icon: MessageSquareWarning },
+            ].map((item) => {
+              const Icono = item.icon;
+              return (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  onClick={() => {
+                    if (item.label === "Diplomados") setSeccionActiva("DIPLOMADOS");
+                    if (item.label === "PCI / ITEM") setSeccionActiva("ECE");
+                  }}
+                  className="aspect-square bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center justify-between text-center hover:border-amber-500 transition overflow-hidden"
+                >
+                  <div className="flex-1 w-full rounded-xl bg-slate-100 flex flex-col items-center justify-center relative">
+                    <Icono className="size-9 stroke-[2.2] text-[#0B2249]" />
+                    <span className="text-[8px] text-slate-400 mt-0.5">Foto</span>
+                  </div>
+                  <span className="w-full mt-1.5 py-1 rounded bg-amber-500 text-slate-950 font-bold text-[10px] uppercase truncate">
+                    {item.label}
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+
+        <section id="formacion" className="space-y-4">
+          <h2 className="text-base font-bold text-[#0B2249]">
+            Programas de Formación (PCI y Diplomados)
+          </h2>
+
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() => setSeccionActiva("ECE")}
+              className={`py-2.5 px-2 rounded-xl font-bold text-xs border transition ${
+                seccionActiva === "ECE"
+                  ? "bg-[#0B2249] text-white border-[#0B2249]"
+                  : "bg-white text-[#0B2249] border-slate-200"
+              }`}
+            >
+              ECE (3 Escuelas)
+            </button>
+            <button
+              type="button"
+              onClick={() => setSeccionActiva("ITEM")}
+              className={`py-2.5 px-2 rounded-xl font-bold text-xs border transition ${
+                seccionActiva === "ITEM"
+                  ? "bg-[#0B2249] text-white border-[#0B2249]"
+                  : "bg-white text-[#0B2249] border-slate-200"
+              }`}
+            >
+              ITEM (5 Niveles)
+            </button>
+            <button
+              type="button"
+              onClick={() => setSeccionActiva("DIPLOMADOS")}
+              className={`py-2.5 px-2 rounded-xl font-bold text-xs border transition ${
+                seccionActiva === "DIPLOMADOS"
+                  ? "bg-[#0B2249] text-white border-[#0B2249]"
+                  : "bg-white text-[#0B2249] border-slate-200"
+              }`}
+            >
+              Diplomados (15)
+            </button>
+          </div>
+
+          {seccionActiva === "ECE" && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-3 gap-2.5">
+                {ESCUELAS_ECE.map((esc) => {
+                  const activa = escuelaElegida.nombre === esc.nombre;
+                  return (
+                    <button
+                      key={esc.nombre}
+                      type="button"
+                      onClick={() => setEscuelaElegida(esc)}
+                      className={`aspect-square p-2 rounded-2xl border flex flex-col items-center justify-between text-center transition ${
+                        activa
+                          ? "bg-[#0B2249] text-white border-[#0B2249]"
+                          : "bg-white text-[#0B2249] border-slate-200"
+                      }`}
+                    >
+                      <div className="flex-1 w-full rounded-xl bg-slate-100/80 flex flex-col items-center justify-center p-1">
+                        <Sparkles className="size-7 text-[#0B2249]" />
+                        <p className="text-[10px] font-bold text-[#0B2249] leading-tight mt-1">
+                          {esc.nombre.replace(/^\d+\.\s*Escuela de\s*/i, "")}
+                        </p>
+                      </div>
+                      <span className="w-full mt-1 py-0.5 rounded bg-emerald-600 text-white font-bold text-[9px]">
+                        $50 mil · 3m
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <div className="flex justify-between items-start gap-2">
+                  <h3 className="font-bold text-[#0B2249]">{escuelaElegida.nombre}</h3>
+                  <span className="text-sm font-bold text-emerald-700 shrink-0">
+                    {escuelaElegida.precio}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600">{escuelaElegida.detalle}</p>
+                <p className="text-xs text-slate-500 flex items-center gap-1.5">
+                  <Clock className="size-4 text-amber-500" /> Duración: {escuelaElegida.duracion}
+                </p>
+                <Link to="/login" className="block pt-1">
+                  <Button className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs">
+                    Inscribirme a {escuelaElegida.nombre.replace(/^\d+\.\s*/, "")}
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {seccionActiva === "ITEM" && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {NIVELES_ITEM.map((niv) => {
+                  const activo = nivelItemElegido.nivel === niv.nivel;
+                  return (
+                    <button
+                      key={niv.nivel}
+                      type="button"
+                      onClick={() => setNivelItemElegido(niv)}
+                      className={`p-3 rounded-2xl border text-left flex flex-col justify-between gap-2 transition ${
+                        activo
+                          ? "bg-[#0B2249] text-white border-[#0B2249]"
+                          : "bg-white text-slate-800 border-slate-200"
+                      }`}
+                    >
+                      <div className="w-full h-14 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 text-[10px] gap-1">
+                        <ImagePlus className="size-4 text-[#0B2249]" /> Foto nivel
+                      </div>
+                      <p className="text-xs font-bold leading-snug">{niv.nivel}</p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <div>
+                  <h3 className="font-bold text-[#0B2249]">{nivelItemElegido.nivel}</h3>
+                  <p className="text-xs text-amber-700 font-medium">
+                    {nivelItemElegido.formato} · Requisito: {nivelItemElegido.requisito}
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-2 border-t">
+                  {nivelItemElegido.asignaturas.map((asig) => (
+                    <p key={asig} className="text-xs text-slate-700 flex items-center gap-1.5">
+                      <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
+                      <span>{asig}</span>
+                    </p>
+                  ))}
+                </div>
+                <Link to="/login" className="block pt-2">
+                  <Button className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs">
+                    Matricularme en {nivelItemElegido.nivel}
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {seccionActiva === "DIPLOMADOS" && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-3 gap-2.5">
+                {DIPLOMADOS.map((dip) => {
+                  const activo = diplomadoElegido.nombre === dip.nombre;
+                  return (
+                    <button
+                      key={dip.nombre}
+                      type="button"
+                      onClick={() => setDiplomadoElegido(dip)}
+                      className={`aspect-square p-2 rounded-2xl border flex flex-col items-center justify-between text-center transition ${
+                        activo
+                          ? "bg-[#0B2249] text-white border-[#0B2249]"
+                          : "bg-white text-[#0B2249] border-slate-200"
+                      }`}
+                    >
+                      <div className="flex-1 w-full rounded-xl bg-slate-100 flex flex-col items-center justify-center text-slate-400">
+                        <BookOpen className="size-6 text-[#0B2249]" />
+                        <span className="text-[8px]">Foto</span>
+                      </div>
+                      <span className="w-full mt-1 py-0.5 px-1 rounded bg-amber-500 text-slate-950 font-bold text-[9px] leading-tight line-clamp-2">
+                        {dip.nombre.replace(/^Escuela (de )?/i, "")}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <h3 className="font-bold text-[#0B2249]">{diplomadoElegido.nombre}</h3>
+                <p className="text-xs text-slate-600">{diplomadoElegido.desc}</p>
+                <Link to="/login" className="block pt-1">
+                  <Button className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs">
+                    Inscribirme a este Diplomado
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          )}
+        </section>
+
+        <section id="eventos" className="space-y-3">
+          <h2 className="text-base font-bold text-[#0B2249]">Próximos Eventos</h2>
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="h-36 bg-slate-200 flex flex-col items-center justify-center text-slate-500 text-xs gap-1">
+              <ImagePlus className="size-8 text-[#0B2249]" />
+              <span>Espacio para Foto del Evento</span>
+            </div>
+            <div className="p-4 space-y-2">
+              <div className="flex justify-between items-center">
+                <h3 className="font-bold text-[#0B2249]">Congreso de Fe y Propósito</h3>
+                <span className="text-xs font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+                  Entrada Libre
+                </span>
+              </div>
+              <p className="text-xs text-slate-600">
+                <strong>Día y Hora:</strong> Sábado · 9:00 AM · <strong>Lugar:</strong> Auditorio Principal MEG
               </p>
-              <LoginForm />
-            </TabsContent>
-            <TabsContent value="registro" className="mt-6">
-              <h2 className="text-2xl font-semibold">Únete a la comunidad</h2>
-              <p className="mt-1 mb-6 text-sm text-muted-foreground">
-                Completa tus datos para crear tu cuenta.
-              </p>
-              <RegistroForm />
-            </TabsContent>
-          </Tabs>
-          <p className="mt-8 text-center text-sm text-muted-foreground">
-            <Link to="/panel" className="font-medium text-brand underline underline-offset-4">
-              Ver el panel del miembro (vista previa)
+              <Link to="/login" className="block pt-1">
+                <Button size="sm" className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold">
+                  Inscribirme al Evento
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section id="encuentros" className="space-y-3">
+          <h2 className="text-base font-bold text-[#0B2249]">Puntos de Encuentro</h2>
+          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-1.5 text-xs text-slate-700">
+            <div className="flex justify-between items-center border-b pb-2 mb-2">
+              <span className="font-bold text-sm text-[#0B2249]">Punto de Encuentro #01</span>
+              <span className="bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded">Miércoles · 7:00 PM</span>
+            </div>
+            <p><strong>Dirección:</strong> Sede Itagüí / Sector Centro</p>
+            <p><strong>Líder:</strong> Pastor Fredy Velásquez</p>
+            <p><strong>Anfitriona:</strong> Familia Anfitriona</p>
+            <p><strong>Maestr@ de Niños:</strong> Ministerio Infantil MEG</p>
+          </div>
+        </section>
+
+        <section id="conferencias" className="grid sm:grid-cols-2 gap-3">
+          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+            <h3 className="font-bold text-sm text-[#0B2249] flex items-center gap-1.5">
+              <PlayCircle className="size-5 text-red-600" /> Conferencias y Prédicas
+            </h3>
+            <p className="text-xs text-slate-600">
+              Mira nuestras enseñanzas y transmisiones en nuestro canal oficial de YouTube.
+            </p>
+            <a href="https://youtube.com" target="_blank" rel="noreferrer" className="block">
+              <Button size="sm" variant="outline" className="w-full border-red-600 text-red-600 hover:bg-red-50">
+                Ver en YouTube
+              </Button>
+            </a>
+          </div>
+
+          <div id="donaciones" className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+            <h3 className="font-bold text-sm text-[#0B2249] flex items-center gap-1.5">
+              <HandCoins className="size-5 text-emerald-600" /> Donaciones y Ofrendas
+            </h3>
+            <p className="text-xs text-slate-600">
+              Apoya la obra mediante transferencia bancaria o solicita recolección de ofrenda.
+            </p>
+            <Link to="/login" className="block">
+              <Button size="sm" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white">
+                Ofrendar / Solicitar visita
+              </Button>
             </Link>
+          </div>
+        </section>
+
+        <section id="pqrs" className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h2 className="text-base font-bold text-[#0B2249]">
+            Consejería, Peticiones de Oración o PQRS
+          </h2>
+          <p className="text-xs text-slate-500">
+            Elige el motivo, deja tus datos de contacto y nuestro equipo te atenderá.
           </p>
-        </div>
-      </section>
-    </main>
+
+          {pqrsEnviada ? (
+            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs">
+              ¡Recibido! Hemos registrado tu solicitud y nos pondremos en contacto contigo.
+            </div>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setPqrsEnviada(true);
+              }}
+              className="space-y-2.5"
+            >
+              <select className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                <option value="consejeria">Solicitud de Consejería (Indicar tema)</option>
+                <option value="peticion">Motivo de Oración / Petición</option>
+                <option value="pqrs">PQRS (Petición, Queja, Reclamo o Sugerencia)</option>
+              </select>
+              <input
+                required
+                type="text"
+                placeholder="Tu nombre completo"
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
+              />
+              <input
+                required
+                type="tel"
+                placeholder="Tu número de celular / WhatsApp"
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
+              />
+              <textarea
+                required
+                rows={3}
+                placeholder="Escribe el tema de consejería, tu motivo de oración o tu mensaje..."
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
+              />
+              <Button type="submit" className="w-full bg-[#0B2249] hover:bg-[#14356e] text-white font-semibold text-xs">
+                Enviar solicitud
+              </Button>
+            </form>
+          )}
+        </section>
+      </main>
+
+      <footer className="bg-slate-900 text-slate-400 text-center py-5 text-xs">
+        © {new Date().getFullYear()} Ministry Evangelistic Global
+      </footer>
+    </div>
   );
 }
