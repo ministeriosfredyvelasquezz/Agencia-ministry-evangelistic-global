@@ -2,41 +2,49 @@ import { describe, expect, it } from "vitest";
 
 import { codigoValido } from "@/lib/registro.server";
 import {
+  asuntoDe,
   aulaDesbloqueada,
   esMateriaItem,
+  esPeticionOracion,
   ordenMateria,
   pesos,
+  puedeEntrar,
   rutaInicio,
-  seccionesPara,
 } from "@/lib/reglas";
 
 describe("paneles por rol", () => {
-  it("el miembro ve las 9 secciones con Consejería y sin Reportes", () => {
-    const s = seccionesPara("miembro");
-    expect(s).toHaveLength(9);
-    expect(s).toContain("Consejería");
-    expect(s).not.toContain("Reportes");
-  });
-
-  it("el consejero no ve Consejería y sí Reportes", () => {
-    const s = seccionesPara("consejero");
-    expect(s).not.toContain("Consejería");
-    expect(s).toContain("Reportes");
-  });
-
   it("cada rol entra a su propio panel", () => {
-    expect(rutaInicio("admin")).toBe("/admin");
-    expect(rutaInicio("consejero")).toBe("/panel");
-    expect(rutaInicio("miembro")).toBe("/panel");
+    expect(rutaInicio("admin")).toBe("/admin-gestion");
+    expect(rutaInicio("consejero")).toBe("/reportes-consejero");
+    expect(rutaInicio("miembro")).toBe("/panel-miembro");
+  });
+
+  it("solo el administrador entra a la gestión", () => {
+    expect(puedeEntrar("admin", "/admin-gestion")).toBe(true);
+    expect(puedeEntrar("consejero", "/admin-gestion")).toBe(false);
+    expect(puedeEntrar("miembro", "/admin-gestion")).toBe(false);
+  });
+
+  it("los reportes son para consejeros y administradores", () => {
+    expect(puedeEntrar("consejero", "/reportes-consejero")).toBe(true);
+    expect(puedeEntrar("admin", "/reportes-consejero")).toBe(true);
+    expect(puedeEntrar("miembro", "/reportes-consejero")).toBe(false);
+  });
+});
+
+describe("solicitudes", () => {
+  it("las peticiones de oración se reconocen por su asunto", () => {
+    expect(esPeticionOracion(asuntoDe("peticion", "Familia"))).toBe(true);
+    expect(esPeticionOracion(asuntoDe("pqrs", ""))).toBe(false);
   });
 });
 
 describe("código de organización", () => {
   it("solo acepta administradores con el código correcto", () => {
-    expect(codigoValido("admin", "MEG2025", "MEG2025")).toBe(true);
-    expect(codigoValido("admin", "otro", "MEG2025")).toBe(false);
+    expect(codigoValido("admin", "CLAVE", "CLAVE")).toBe(true);
+    expect(codigoValido("admin", "otro", "CLAVE")).toBe(false);
     expect(codigoValido("admin", "", undefined)).toBe(false);
-    expect(codigoValido("miembro", "", "MEG2025")).toBe(true);
+    expect(codigoValido("miembro", "", "CLAVE")).toBe(true);
   });
 });
 

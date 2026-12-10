@@ -10,6 +10,9 @@ export type Usuario = {
   telefono: string | null;
   correo: string;
   vocacion: string | null;
+  fecha_nacimiento: string | null;
+  direccion: string | null;
+  estado_civil: string | null;
   rol: Rol;
   creado_en: string;
 };
@@ -32,6 +35,9 @@ export type Inscripcion = {
 export type InscripcionDetalle = Inscripcion & {
   usuarios: Pick<Usuario, "nombre" | "apellido" | "correo"> | null;
   servicios: Pick<Servicio, "nombre" | "categoria"> | null;
+};
+export type Clase = Inscripcion & {
+  servicios: Pick<Servicio, "nombre" | "categoria" | "intensidad_horaria" | "lugar_o_modalidad"> | null;
 };
 export type Pqrs = {
   id: string;
@@ -78,6 +84,19 @@ export const misInscripcionesQuery = (usuarioId: string) =>
     queryKey: ["inscripciones", "mias", usuarioId],
     queryFn: () =>
       filas<Inscripcion[]>(supabase().from("inscripciones").select("*").eq("usuario_id", usuarioId)),
+  });
+
+export const misClasesQuery = (usuarioId: string) =>
+  queryOptions({
+    queryKey: ["inscripciones", "clases", usuarioId],
+    queryFn: () =>
+      filas<Clase[]>(
+        supabase()
+          .from("inscripciones")
+          .select("*, servicios(nombre, categoria, intensidad_horaria, lugar_o_modalidad)")
+          .eq("usuario_id", usuarioId)
+          .order("fecha_inscripcion", { ascending: false }),
+      ),
   });
 
 export const inscripcionQuery = (id: string) =>

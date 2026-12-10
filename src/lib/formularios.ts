@@ -1,26 +1,21 @@
 import { z } from "zod";
 
-export const TIPOS_PQRS = ["Petición", "Queja", "Reclamo", "Sugerencia"] as const;
-
-export const pqrsSchema = z.object({
-  tipo: z.enum(TIPOS_PQRS),
-  asunto: z.string().trim().min(3, "Escribe un asunto").max(120),
+export const solicitudSchema = z.object({
+  tipo: z.enum(["consejeria", "peticion", "pqrs"]),
+  tema: z.string().trim().max(100),
   mensaje: z.string().trim().min(5, "Escribe tu mensaje").max(2000),
 });
 
-export const oracionSchema = z.object({
-  mensaje: z.string().trim().min(5, "Escribe tu petición").max(2000),
-});
-
-export const TIPOS_REPORTE = [
-  { value: "consejeria", label: "Consejería" },
-  { value: "visita", label: "Visita" },
-  { value: "capacitacion", label: "Capacitación" },
-] as const;
+export const TIPOS_REPORTE = {
+  consejeria: "Consejería",
+  punto_encuentro: "Punto de Encuentro",
+  coordinacion: "Coordinación",
+} as const;
+export type TipoReporte = keyof typeof TIPOS_REPORTE;
 
 export const reporteSchema = z.object({
-  tipo_reporte: z.enum(["consejeria", "visita", "capacitacion"]),
-  descripcion: z.string().trim().min(5, "Describe la actividad").max(2000),
+  tipo_reporte: z.enum(["consejeria", "punto_encuentro", "coordinacion"]),
+  descripcion: z.string().trim().min(5, "Describe la actividad").max(4000),
   fecha_reporte: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Elige la fecha"),
 });
 
@@ -31,6 +26,9 @@ export const perfilSchema = z.object({
     .string()
     .trim()
     .regex(/^\+?[0-9 ]{7,15}$/, "Celular no válido"),
+  fecha_nacimiento: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, "Fecha no válida"),
+  direccion: z.string().trim().max(160),
+  estado_civil: z.string().trim().max(40),
   vocacion: z.string().trim().max(120),
 });
 

@@ -10,7 +10,7 @@ import {
 import { BrandMark } from "@/components/meg/BrandMark";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/reportes-consejero")({
+export const Route = createFileRoute("/_authenticated/reportes-consejero")({
   component: ReportesConsejeroPage,
 });
 

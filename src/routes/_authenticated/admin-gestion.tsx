@@ -16,7 +16,7 @@ import {
 import { BrandMark } from "@/components/meg/BrandMark";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/admin-gestion")({
+export const Route = createFileRoute("/_authenticated/admin-gestion")({
   component: AdminGestionPage,
 });
 

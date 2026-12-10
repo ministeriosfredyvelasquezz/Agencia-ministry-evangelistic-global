@@ -13,7 +13,7 @@ export function codigoValido(rol: string, codigo: string, esperado: string | und
 }
 
 export async function registrar(datos: RegistroInput, origen: string): Promise<ResultadoRegistro> {
-  if (!codigoValido(datos.rol, datos.codigoOrganizacion, process.env["MEG_CODIGO_ORGANIZACION"])) {
+  if (!codigoValido(datos.rol, datos.codigoOrganizacion, process.env["MEG_CODIGO_ADMIN"])) {
     return { ok: false, error: "El código de organización no es válido." };
   }
 

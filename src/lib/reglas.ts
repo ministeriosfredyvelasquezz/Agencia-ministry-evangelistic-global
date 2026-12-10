@@ -1,27 +1,19 @@
 import type { Rol } from "./registro";
 
-export const SECCIONES_MIEMBRO = [
-  "Eventos",
-  "PCI",
-  "Consejería",
-  "Puntos de Encuentro",
-  "Peticiones",
-  "Proyectos",
-  "Conferencias",
-  "PQRS",
-  "Donaciones",
-] as const;
+export type Pantalla = "/admin-gestion" | "/reportes-consejero" | "/panel-miembro";
 
-export type Seccion = (typeof SECCIONES_MIEMBRO)[number] | "Reportes";
-
-/** Consejeros see the member grid without Consejería, plus Reportes. */
-export function seccionesPara(rol: Rol): Seccion[] {
-  if (rol !== "consejero") return [...SECCIONES_MIEMBRO];
-  return [...SECCIONES_MIEMBRO.filter((s) => s !== "Consejería"), "Reportes"];
+/** Where each role lands after signing in. */
+export function rutaInicio(rol: Rol): Pantalla {
+  if (rol === "admin") return "/admin-gestion";
+  if (rol === "consejero") return "/reportes-consejero";
+  return "/panel-miembro";
 }
 
-export function rutaInicio(rol: Rol): "/admin" | "/panel" {
-  return rol === "admin" ? "/admin" : "/panel";
+/** Admin screen: admins only. Reports: consejeros and admins. Member panel: everyone signed in. */
+export function puedeEntrar(rol: Rol, pantalla: Pantalla): boolean {
+  if (pantalla === "/admin-gestion") return rol === "admin";
+  if (pantalla === "/reportes-consejero") return rol === "admin" || rol === "consejero";
+  return true;
 }
 
 export function esMateriaItem(categoria: string | null): boolean {
@@ -42,10 +34,30 @@ export function ordenMateria(nombre: string): number {
   return Number.isNaN(n) ? Number.MAX_SAFE_INTEGER : n;
 }
 
-export const ASUNTO_ORACION = "Petición de oración";
+export const ASUNTOS = {
+  consejeria: "Consejería",
+  peticion: "Petición de oración",
+  pqrs: "PQRS",
+} as const;
+export type TipoSolicitud = keyof typeof ASUNTOS;
+
+/** `pqrs` has no type column: the kind of request leads the subject. */
+export function asuntoDe(tipo: TipoSolicitud, tema: string): string {
+  const t = tema.trim();
+  return t ? `${ASUNTOS[tipo]} · ${t}` : ASUNTOS[tipo];
+}
 
 export function esPeticionOracion(asunto: string | null): boolean {
-  return asunto === ASUNTO_ORACION;
+  return (asunto ?? "").startsWith(ASUNTOS.peticion);
+}
+
+/** One "Label: value" line of a report, from a field's placeholder and what was typed. */
+export function lineaReporte(etiqueta: string, valor: string): string {
+  const limpia = etiqueta
+    .replace(/\s*\(.*\)/, "")
+    .replace(/\.{3}$/, "")
+    .trim();
+  return `${limpia}: ${valor.trim()}`;
 }
 
 export function pesos(valor: number | null): string {
