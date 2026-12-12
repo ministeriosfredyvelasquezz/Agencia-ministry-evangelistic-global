@@ -1,10 +1,10 @@
 import blanca from "@/assets/aguila-meg-blanca.png.asset.json";
 import color from "@/assets/aguila-meg-color.png.asset.json";
 
-/** The MEG eagle. "blanca" sits on the blue headers; "color" is for light backgrounds. */
+/** The MEG eagle. */
 export function BrandMark({
-  className = "h-24 w-auto",
-  tono = "blanca",
+  className = "h-32 w-32",
+  tono = "color",
 }: {
   className?: string;
   tono?: "blanca" | "color";
@@ -15,7 +15,7 @@ export function BrandMark({
       alt="Ministry Evangelistic Global"
       width={512}
       height={512}
-      className={`${className} shrink-0 object-contain drop-shadow-md`}
+      className={`${className} mx-auto block rounded-full border-2 border-amber-400 bg-white p-1 shrink-0 object-contain shadow-lg`}
     />
   );
 }
