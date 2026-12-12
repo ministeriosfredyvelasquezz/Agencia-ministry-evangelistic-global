@@ -167,11 +167,8 @@ function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-50 bg-[#0B2249] text-white shadow-md">
-        <div className="max-w-lg mx-auto px-4 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 font-bold text-lg">
-            <BrandMark />
-          </Link>
+           <header className="sticky top-0 z-50 bg-[#0B2249] text-white shadow-md">
+        <div className="max-w-lg mx-auto px-4 py-3 flex items-center justify-end">
           <Link to="/login">
             <Button className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold">
               Ingresar / Registro
@@ -180,10 +177,12 @@ function HomePage() {
         </div>
       </header>
 
-      <section className="bg-[#0B2249] text-white py-8 px-4 text-center">
-        <div className="max-w-lg mx-auto space-y-2">
+      <section className="bg-[#0B2249] text-white pt-4 pb-8 px-4 text-center">
+        <div className="max-w-lg mx-auto space-y-3">
+          <BrandMark className="h-32 w-32 mb-2" />
           <h1 className="text-2xl sm:text-3xl font-serif font-bold">
             Ministry Evangelistic Global
+
           </h1>
           <p className="text-xs sm:text-sm text-slate-200">
             Formación teológica, escuelas de crecimiento, eventos y acompañamiento espiritual.
