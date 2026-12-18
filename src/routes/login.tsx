@@ -1,4 +1,10 @@
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { RecuperarContrasena } from "@/components/meg/RecuperarContrasena";
+import { ingresar } from "@/lib/acceso";
+import { registrarCuenta } from "@/lib/registro.functions";
+import { registroSchema } from "@/lib/registro";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -13,6 +19,14 @@ import { BrandMark } from "@/components/meg/BrandMark";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/login")({
+  head: () => ({ meta: [
+    { title: "Iniciar sesión | Ministry Evangelistic Global" },
+    { name: "description", content: "Accede a MEG o recupera tu contraseña por correo." },
+    { property: "og:title", content: "Iniciar sesión | MEG" },
+    { property: "og:description", content: "Accede a MEG o recupera tu contraseña por correo." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: LoginPage,
 });
 
@@ -25,33 +39,42 @@ function LoginPage() {
   const [codigoAdmin, setCodigoAdmin] = useState("");
   const [error, setError] = useState("");
 
-  const manejarAcceso = (e: React.FormEvent) => {
+  const [recuperar, setRecuperar] = useState(false);
+  const [pendiente, setPendiente] = useState(false);
+  const [mensaje, setMensaje] = useState("");
+  const registro = useMutation({ mutationFn: useServerFn(registrarCuenta) });
+  const manejarAcceso = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError("");
-
-    // Validación RF02: Código de autorización para Administrador
-    if (rol === "admin" && codigoAdmin.trim().toUpperCase() !== "MEG2026") {
-      setError("Código de autorización de Administrador incorrecto (usa MEG2026).");
-      return;
-    }
-
-    // Redirección automática según el rol elegido
-    if (rol === "admin") {
-      navigate({ to: "/admin-gestion" });
-    } else if (rol === "consejero") {
-      navigate({ to: "/reportes-consejero" });
-    } else {
-      navigate({ to: "/panel-miembro" });
-    }
+    setError(""); setMensaje(""); setPendiente(true);
+    const campos = new FormData(e.currentTarget);
+    const texto = (nombre: string) => String(campos.get(nombre) ?? "");
+    try {
+      if (modoRegistro) {
+        const datos = registroSchema.safeParse({
+          nombre: texto("nombre"), apellido: texto("apellido"), correo: texto("correo"),
+          telefono: texto("telefono"), vocacion: "", contrasena: texto("contrasena"),
+          rol, codigoOrganizacion: codigoAdmin,
+        });
+        if (!datos.success) { setError(datos.error.issues[0]?.message ?? "Revisa los datos"); return; }
+        const resultado = await registro.mutateAsync({ data: { datos: datos.data, origen: window.location.origin } });
+        if (!resultado.ok) { setError(resultado.error); return; }
+        setMensaje(resultado.confirmarCorreo ? "Revisa tu correo para confirmar tu cuenta antes de iniciar sesión." : "Cuenta creada. Inicia sesión con tu correo y contraseña.");
+        setModoRegistro(false); setCodigoAdmin("");
+      } else {
+        const destino = await ingresar(texto("correo"), texto("contrasena"));
+        await navigate({ to: destino });
+      }
+    } catch (e) { setError(e instanceof Error ? e.message : "No pudimos completar la solicitud. Inténtalo de nuevo."); }
+    finally { setPendiente(false); }
   };
   return (
-    <div className="min-h-screen grid md:grid-cols-2 bg-slate-50 text-slate-900">
+    <div className="min-h-screen grid md:grid-cols-2 bg-muted text-foreground">
       {/* LADO IZQUIERDO: IDENTIDAD DEL MINISTERIO */}
-      <div className="bg-[#0B2249] text-white p-8 md:p-12 flex flex-col justify-between">
+      <div className="bg-brand text-brand-foreground p-8 md:p-12 flex flex-col justify-between">
         <div>
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs text-amber-300 hover:underline mb-8"
+            className="inline-flex items-center gap-1.5 text-xs text-gold hover:underline mb-8"
           >
             <ArrowLeft className="size-4" /> Volver a la página principal
           </Link>
@@ -61,27 +84,28 @@ function LoginPage() {
             <h1 className="text-3xl md:text-4xl font-serif font-bold leading-tight pt-2">
               Bienvenido a casa
             </h1>
-            <p className="text-sm text-slate-200 max-w-md">
+            <p className="text-sm text-brand-foreground/80 max-w-md">
               Accede a tus clases de ECE, ITEM y Diplomados, solicita consejería o
               gestiona los reportes y actividades de Ministry Evangelistic Global.
             </p>
           </div>
         </div>
 
-        <p className="text-xs text-slate-400 pt-8">
+        <p className="text-xs text-muted-foreground pt-8">
           © {new Date().getFullYear()} Ministry Evangelistic Global
         </p>
       </div>
 
       {/* LADO DERECHO: FORMULARIO DE ACCESO Y SELECTOR DE ROL */}
       <div className="p-6 md:p-12 flex items-center justify-center">
-        <div className="w-full max-w-md bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+        <div className="w-full max-w-md bg-card p-6 sm:p-8 rounded-2xl border border-border shadow-sm space-y-6">
+          {recuperar ? <RecuperarContrasena volver={() => setRecuperar(false)} acceder={async (destino) => { await navigate({ to: destino }); }} /> : <>
           <div className="space-y-1">
-            <h2 className="text-2xl font-bold text-[#0B2249]">
+            <h2 className="text-2xl font-bold text-brand">
               {modoRegistro ? "Crear nueva cuenta" : "Iniciar sesión"}
             </h2>
-            <p className="text-xs text-slate-500">
-              Selecciona tu perfil para ingresar a tu panel correspondiente:
+            <p className="text-xs text-muted-foreground">
+              {modoRegistro ? "Selecciona el perfil de la nueva cuenta:" : "Ingresa con tu correo y contraseña. Tu cuenta determina el panel y los permisos."}
             </p>
           </div>
 
@@ -92,8 +116,8 @@ function LoginPage() {
               onClick={() => setRol("miembro")}
               className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition ${
                 rol === "miembro"
-                  ? "bg-[#0B2249] text-white border-[#0B2249]"
-                  : "bg-slate-50 text-[#0B2249] border-slate-200"
+                  ? "bg-brand text-brand-foreground border-brand"
+                  : "bg-muted text-brand border-border"
               }`}
             >
               <UserCheck className="size-4" />
@@ -105,8 +129,8 @@ function LoginPage() {
               onClick={() => setRol("consejero")}
               className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition ${
                 rol === "consejero"
-                  ? "bg-[#0B2249] text-white border-[#0B2249]"
-                  : "bg-slate-50 text-[#0B2249] border-slate-200"
+                  ? "bg-brand text-brand-foreground border-brand"
+                  : "bg-muted text-brand border-border"
               }`}
             >
               <HeartHandshake className="size-4" />
@@ -118,8 +142,8 @@ function LoginPage() {
               onClick={() => setRol("admin")}
               className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition ${
                 rol === "admin"
-                  ? "bg-[#0B2249] text-white border-[#0B2249]"
-                  : "bg-slate-50 text-[#0B2249] border-slate-200"
+                  ? "bg-brand text-brand-foreground border-brand"
+                  : "bg-muted text-brand border-border"
               }`}
             >
               <ShieldCheck className="size-4" />
@@ -127,8 +151,9 @@ function LoginPage() {
             </button>
           </div>
 
+          {mensaje && <p role="status" className="rounded-xl bg-accent p-3 text-sm text-accent-foreground">{mensaje}</p>}
           {error && (
-            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+            <div role="alert" className="p-3 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive text-xs font-medium">
               {error}
             </div>
           )}
@@ -136,58 +161,64 @@ function LoginPage() {
           <form onSubmit={manejarAcceso} className="space-y-3.5">
             {modoRegistro && (
               <div className="relative">
-                <User className="size-4 text-slate-400 absolute left-3 top-3" />
+                <User className="size-4 text-muted-foreground absolute left-3 top-3" />
                 <input
                   required
                   type="text"
-                  placeholder="Nombres y apellidos completos"
-                  className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-xs"
+                  name="nombre" aria-label="Nombres" placeholder="Nombres"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-input text-xs"
                 />
               </div>
             )}
 
+            {modoRegistro && <>
+              <input required name="apellido" aria-label="Apellidos" placeholder="Apellidos" className="w-full px-3 py-2.5 rounded-xl border border-input text-xs" />
+              <input required name="telefono" aria-label="Celular" type="tel" placeholder="Celular" className="w-full px-3 py-2.5 rounded-xl border border-input text-xs" />
+            </>}
             <div className="relative">
-              <Mail className="size-4 text-slate-400 absolute left-3 top-3" />
+              <Mail className="size-4 text-muted-foreground absolute left-3 top-3" />
               <input
                 required
                 type="email"
-                placeholder="Correo electrónico"
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-xs"
+                name="correo" aria-label="Correo electrónico" autoComplete="email" placeholder="Correo electrónico"
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-input text-xs"
               />
             </div>
 
             <div className="relative">
-              <Lock className="size-4 text-slate-400 absolute left-3 top-3" />
+              <Lock className="size-4 text-muted-foreground absolute left-3 top-3" />
               <input
                 required
                 type="password"
-                placeholder="Contraseña"
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-xs"
+                name="contrasena" aria-label="Contraseña" autoComplete={modoRegistro ? "new-password" : "current-password"} placeholder="Contraseña"
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-input text-xs"
               />
             </div>
 
             {/* CAMPO DE CÓDIGO EXCLUSIVO PARA ADMINISTRADOR (RF02) */}
-            {rol === "admin" && (
-              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
-                <label className="text-[11px] font-bold text-amber-900 block">
-                  Código de Autorización de la Organización (RF02):
+            {modoRegistro && rol === "admin" && (
+              <div className="p-3 rounded-xl bg-accent border border-border space-y-1.5">
+                <label className="text-[11px] font-bold text-accent-foreground block">
+                  Código de Autorización de la Organización:
                 </label>
                 <input
                   required
                   type="password"
                   value={codigoAdmin}
                   onChange={(e) => setCodigoAdmin(e.target.value)}
-                  placeholder="Ingresa código (prueba: MEG2026)"
-                  className="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white text-xs"
+                  aria-label="Código de autorización para crear administrador" placeholder="Ingresa tu código de autorización"
+                  className="w-full px-3 py-2 rounded-lg border border-input bg-card text-xs"
                 />
               </div>
             )}
 
+            {!modoRegistro && <button type="button" onClick={() => { setRecuperar(true); setError(""); }} className="block text-xs font-semibold text-brand hover:underline">¿Olvidaste tu contraseña?</button>}
             <Button
+              disabled={pendiente}
               type="submit"
-              className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs py-2.5"
+              className="w-full bg-accent0 hover:bg-primary/90 text-primary-foreground font-bold text-xs py-2.5"
             >
-              {modoRegistro ? "Registrarme e ingresar" : "Ingresar al panel"}
+              {pendiente ? "Procesando…" : modoRegistro ? "Crear cuenta" : "Ingresar al panel"}
             </Button>
           </form>
 
@@ -198,13 +229,14 @@ function LoginPage() {
                 setModoRegistro(!modoRegistro);
                 setError("");
               }}
-              className="text-xs text-[#0B2249] font-semibold hover:underline"
+              className="text-xs text-brand font-semibold hover:underline"
             >
               {modoRegistro
                 ? "¿Ya tienes cuenta? Inicia sesión aquí"
                 : "¿Aún no tienes cuenta? Regístrate aquí"}
             </button>
           </div>
+          </>}
         </div>
       </div>
     </div>

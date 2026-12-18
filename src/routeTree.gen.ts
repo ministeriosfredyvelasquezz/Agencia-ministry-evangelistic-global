@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminGestionRouteImport } from './routes/_authenticated/admin-gestion'
 import { Route as AuthenticatedPanelMiembroRouteImport } from './routes/_authenticated/panel-miembro'
 import { Route as AuthenticatedReportesConsejeroRouteImport } from './routes/_authenticated/reportes-consejero'
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminGestionRoute =
@@ -47,6 +53,7 @@ const AuthenticatedReportesConsejeroRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/admin-gestion': typeof AuthenticatedAdminGestionRoute
   '/panel-miembro': typeof AuthenticatedPanelMiembroRoute
   '/reportes-consejero': typeof AuthenticatedReportesConsejeroRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/admin-gestion': typeof AuthenticatedAdminGestionRoute
   '/panel-miembro': typeof AuthenticatedPanelMiembroRoute
   '/reportes-consejero': typeof AuthenticatedReportesConsejeroRoute
@@ -62,6 +70,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/admin-gestion': typeof AuthenticatedAdminGestionRoute
   '/_authenticated/panel-miembro': typeof AuthenticatedPanelMiembroRoute
   '/_authenticated/reportes-consejero': typeof AuthenticatedReportesConsejeroRoute
@@ -69,14 +78,25 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/login' | '/admin-gestion' | '/panel-miembro' | '/reportes-consejero'
+    | '/'
+    | '/login'
+    | '/reset-password'
+    | '/admin-gestion'
+    | '/panel-miembro'
+    | '/reportes-consejero'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/login' | '/admin-gestion' | '/panel-miembro' | '/reportes-consejero'
+    | '/'
+    | '/login'
+    | '/reset-password'
+    | '/admin-gestion'
+    | '/panel-miembro'
+    | '/reportes-consejero'
   id:
     | '__root__'
     | '/'
     | '/login'
+    | '/reset-password'
     | '/_authenticated/admin-gestion'
     | '/_authenticated/panel-miembro'
     | '/_authenticated/reportes-consejero'
@@ -85,6 +105,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   AuthenticatedAdminGestionRoute: typeof AuthenticatedAdminGestionRoute
   AuthenticatedPanelMiembroRoute: typeof AuthenticatedPanelMiembroRoute
   AuthenticatedReportesConsejeroRoute: typeof AuthenticatedReportesConsejeroRoute
@@ -104,6 +125,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin-gestion': {
@@ -133,6 +161,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   AuthenticatedAdminGestionRoute: AuthenticatedAdminGestionRoute,
   AuthenticatedPanelMiembroRoute: AuthenticatedPanelMiembroRoute,
   AuthenticatedReportesConsejeroRoute: AuthenticatedReportesConsejeroRoute,
