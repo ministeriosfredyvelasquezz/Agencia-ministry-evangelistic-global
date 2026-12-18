@@ -20,6 +20,16 @@ import { BrandMark } from "@/components/meg/BrandMark";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Formación | Ministry Evangelistic Global" },
+      { name: "description", content: "Conoce los programas de formación cristiana y teológica de Ministry Evangelistic Global." },
+      { property: "og:title", content: "Formación | Ministry Evangelistic Global" },
+      { property: "og:description", content: "Conoce los programas de formación cristiana y teológica de Ministry Evangelistic Global." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: HomePage,
 });
 
@@ -67,7 +77,7 @@ const NIVELES_ITEM = [
   {
     nivel: "2. Teología Práctica",
     requisito: "Teología Básica",
-    formato: "11 asignaturas · 4 videos por asignatura",
+    formato: "12 asignaturas · 4 videos por asignatura",
     asignaturas: [
       "01. Psicología Pastoral",
       "02. Escatología",
@@ -80,6 +90,7 @@ const NIVELES_ITEM = [
       "09. Homilética",
       "10. Hermenéutica",
       "11. Griego",
+      "12. Estudio Bíblico Metódico",
     ],
   },
   {
